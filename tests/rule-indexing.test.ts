@@ -2,6 +2,25 @@ import { describe, expect, it } from "vitest";
 import { buildRuleIndexChunks, topicTagsForRule } from "../lib/rule-indexing";
 
 describe("rule-aware source indexing", () => {
+  it("keeps Canadian rules and cross-page modifications, excluding every page of the FIVB appendix", () => {
+    const chunks = buildRuleIndexChunks([
+      { pageNumber: 18, text: "4.3 EQUIPMENT\n4.3.3 Players' jerseys must be numbered from 1 to 99." },
+      { pageNumber: 19, text: "Volleyball Canada: Preserve this domestic continuation across the page boundary." },
+      { pageNumber: 40, text: "19.1 DESIGNATION OF THE LIBERO\n18U teams may use up to two Liberos per set, with one on court at a time." },
+      { pageNumber: 88, text: "SECTION IV\nFIVB Specific Rules" },
+      { pageNumber: 89, text: "1.1 DIMENSIONS\nFIVB competition free zones are different." },
+      { pageNumber: 91, text: "4.3 EQUIPMENT\n4.3.3 Players' jerseys must be numbered from 1 to 20." },
+    ], "indoor");
+    const text = chunks.map((chunk) => chunk.chunkText).join(" ");
+    expect(text).toContain("1 to 99");
+    expect(text).toContain("domestic continuation");
+    expect(text).not.toContain("1 to 20");
+    expect(text).not.toContain("FIVB competition free zones");
+    expect(chunks.find((chunk) => chunk.ruleNumber?.startsWith("4"))?.topicTags).toContain("participants");
+    const libero = chunks.find((chunk) => chunk.ruleNumber?.startsWith("19"));
+    expect(libero?.topicTags).toContain("libero");
+    expect(libero?.topicTags).not.toContain("actions");
+  });
   it("extracts numbered Indoor sections with topic and rule metadata", () => {
     const chunks = buildRuleIndexChunks([{
       pageNumber: 30,

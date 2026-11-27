@@ -21,6 +21,14 @@ type AttemptRow = {
 };
 
 export async function POST(request: Request) {
+  try { return await submitAttempt(request); }
+  catch (error) {
+    console.error("module_attempt_failed", { message: error instanceof Error ? error.message : "unknown" });
+    return NextResponse.json({ error: "Your answer could not be saved. Please retry the same answer." }, { status: 500 });
+  }
+}
+
+async function submitAttempt(request: Request) {
   assertEnv(["SUPABASE_URL", "SUPABASE_SERVICE_KEY"]);
   const user = await requireUserFromRequest(request);
   if (!user.ok) {
@@ -43,26 +51,19 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (lookupError) return NextResponse.json({ error: lookupError.message }, { status: 500 });
   if (!stored) return NextResponse.json({ error: "Question not found" }, { status: 404 });
-  if (stored.answered_at) return NextResponse.json({ error: "Question has already been answered" }, { status: 409 });
   const question = generatedQuizQuestionSchema.parse(stored.question_data);
   if (!question.options.includes(body.data.selected_option)) return NextResponse.json({ error: "Selected answer is not a valid option" }, { status: 400 });
   const correct = body.data.selected_option === question.answer;
-  const { data: claimed, error: claimError } = await supabase.from("generated_quiz_questions")
-    .update({ answered_at: new Date().toISOString() })
-    .eq("id", stored.id).is("answered_at", null).select("id").maybeSingle();
-  if (claimError) return NextResponse.json({ error: claimError.message }, { status: 500 });
-  if (!claimed) return NextResponse.json({ error: "Question has already been answered" }, { status: 409 });
-  const { error: insertError } = await supabase.from("module_quiz_attempts").insert({
-    user_id: user.userId,
-    module_id: moduleData.id,
-    question_level: questionLevel,
-    question,
-    selected_option: body.data.selected_option,
-    correct,
+  const { error: insertError } = await supabase.rpc("record_module_quiz_answer", {
+    input_user_id: user.userId,
+    input_module_id: moduleData.id,
+    input_question_id: stored.id,
+    input_question_level: questionLevel,
+    input_selected_option: body.data.selected_option,
   });
 
   if (insertError) {
-    return NextResponse.json({ error: insertError.message }, { status: 500 });
+    return NextResponse.json({ error: insertError.code === "P0001" ? insertError.message : "Your answer could not be saved. Please retry the same answer." }, { status: insertError.code === "P0001" ? 409 : 500 });
   }
 
   const { data: attempts, error: attemptError } = await supabase

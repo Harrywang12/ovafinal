@@ -129,3 +129,18 @@ Open `http://localhost:3000`.
 - `npm run lint` checks code quality with ESLint (Next.js 16 no longer provides `next lint`).
 - `npm test` runs mocked unit and integration tests without paid AI calls.
 - `npm run build` performs the production Next.js build.
+
+### Feedback fixes and approved rule sources
+
+Indoor training uses the **2026–2027 Volleyball Canada domestic rulebook** and its current-season interpretation summary. The FIVB-specific appendix is excluded from the indoor question index. Beach uses the separate FIVB 2025–2028 book; Rallyball retains the identified OVA 2025–2026 regulations. Scorekeeping uses the official VC score-sheet presentation. Source PDFs are bundled in `public/` and `rulebooks/`.
+
+Apply the two `20261126` migrations before deploying these changes. They add approved-document filtering to retrieval and make module answer submissions atomic and retryable. The functions remain restricted to the service role.
+
+- `npm run rules:sync -- --dry-run` checks source extraction and coverage without remote writes.
+- `npm run rules:sync` stages and validates new indexes before switching each document's active version. Unchanged indexes are skipped; prior versions and PDFs are retained. Activation logs include the previous version and storage path for rollback.
+- `npm run rules:verify` checks the live approved-document filters, module boundaries, and Canadian jersey rule without calling the AI provider.
+- `npm run test:e2e` uses local authentication fixtures and mocked quiz responses on desktop/mobile; it does not use production learner accounts or AI credits.
+
+Module quizzes contain ten questions about that module's lessons. Once started, the quiz's next-module link is unavailable until all ten answers are saved. The passing threshold remains seven correct answers; completion allows continuation at any score. In-progress quizzes are restored from session storage for the same learner and module.
+
+Generation emits `quiz.generation_outcome`; retrieval emits `rules.retrieval_duration_ms` as Vercel Custom Metrics, alongside the existing detailed AI telemetry.

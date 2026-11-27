@@ -1,5 +1,5 @@
-// Comprehensive module content based on Volleyball Canada 2025-2026 Official Volleyball Rules
-// Each module corresponds to a chapter from the official FIVB rulebook
+// Indoor teaching follows the Volleyball Canada 2026-2027 domestic rulebook.
+// Beach and Rallyball use their separately identified FIVB / OVA sources.
 
 export interface Lesson {
   id: string;
@@ -120,7 +120,7 @@ export const moduleContent: Record<string, Module> = {
           "The ball shall be spherical, made of a flexible leather or synthetic leather case with a bladder inside made of rubber or similar material. Its colour may be uniform light colour or a combination of colours.",
           "The circumference is 65-67 cm and weight is 260-280 grams. The inside pressure shall be 0.30 to 0.325 kg/cm² (4.26 to 4.61 psi or 294.3 to 318.82 mbar).",
           "All balls used in a match must have the same standards regarding circumference, weight, pressure, type, colour, etc. This ensures consistency throughout the match.",
-          "Where possible, five balls shall be used with six ball retrievers stationed at corners of the free zone and behind each referee. A three-ball system is recommended to speed up the game.",
+          "Where possible, five balls shall be used with six ball retrievers stationed at corners of the free zone and behind each referee. A three-ball system is recommended to speed up the game, but is not compulsory.",
           "For Volleyball Canada Championships: 14U-16U uses Mikasa VQ200w-CAN, 17U-18U uses Mikasa V200w."
         ],
         keyPoints: [
@@ -128,7 +128,7 @@ export const moduleContent: Record<string, Module> = {
           "Weight: 260-280 grams",
           "Pressure: 0.30-0.325 kg/cm² (4.26-4.61 psi)",
           "All match balls must be identical",
-          "5-ball or 3-ball system recommended"
+          "5-ball or 3-ball system recommended, not compulsory"
         ],
         ruleRef: "Rules 3.1-3.3",
         vcNote: "VC Championships: 14U-16U Mikasa VQ200w-CAN, 17U-18U Mikasa V200w",
@@ -298,7 +298,7 @@ export const moduleContent: Record<string, Module> = {
         content: [
           "The ball is IN PLAY from the moment of the service hit authorized by the first referee. The ball is OUT OF PLAY at the moment a fault is whistled, or in absence of a fault, at the moment of the whistle.",
           "The ball is 'IN' if at any moment of its contact with the floor, some part of the ball touches the court INCLUDING the boundary lines. Lines are part of the court.",
-          "The ball is 'OUT' when: (1) All parts touching the floor are completely outside the boundary lines, (2) It touches an object outside the court, ceiling, or person out of play, (3) It touches the antenna, ropes, posts, or net outside the side bands.",
+          "The ball is 'OUT' when: (1) All parts touching the floor are completely outside the boundary lines, (2) It touches an object outside the court or a person out of play, (3) It touches the antenna, ropes, posts, or net outside the side bands. Under the 2026-27 Canadian interpretation, a first or second team hit may touch the ceiling or attached infrastructure above the playing area if it remains playable on the same side. A rebound into the opponent's court, a ceiling contact outside the playing area, or a third-hit ceiling contact is a fault.",
           "The ball is also 'OUT' when it crosses the vertical plane of the net either partially or totally outside the crossing space (except Rule 10.1.2), or when it crosses completely through the lower space under the net.",
           "Each team must play within its own playing area and space. The ball may be retrieved from beyond the free zone and over the scoring table in its complete extension."
         ],
@@ -332,6 +332,7 @@ export const moduleContent: Record<string, Module> = {
           "Simultaneous team contact = multiple hits"
         ],
         ruleRef: "Rules 9.1-9.3",
+        vcNote: "2026-27 internal-pass interpretation: On the second team contact, an overhand finger double contact during one action is not penalized if the ball stays on the same side. A double contact on a completed attack hit is still a fault. The catch/throw restriction still applies.",
         diagram: "ball-play-sequence"
       },
       {
@@ -396,7 +397,6 @@ export const moduleContent: Record<string, Module> = {
           "Screening = hiding serve from opponents"
         ],
         ruleRef: "Rules 12.1-12.7",
-        vcNote: "All Volleyball Canada time-outs last 60 seconds (not 30)",
         diagram: "service-rules"
       },
       {
@@ -407,13 +407,13 @@ export const moduleContent: Record<string, Module> = {
           "All actions directing the ball toward opponents (except service and block) are ATTACK HITS. An attack hit is completed when the ball completely crosses the vertical plane of the net or is touched by an opponent.",
           "A FRONT-ROW PLAYER may complete an attack hit at any height, provided contact is within their own playing space. They have no restrictions on attacking.",
           "A BACK-ROW PLAYER may complete an attack hit at any height from BEHIND THE FRONT ZONE. At take-off, their foot must not have touched or crossed the attack line. After the hit, they may land in the front zone.",
-          "A back-row player may attack from the front zone ONLY if at the moment of contact, part of the ball is LOWER than the top of the net. This is the key back-row attack rule.",
+          "A back-row player may complete an attack hit from the front zone if, at contact, any part of the ball is at or below the top of the net. A fault requires the ball to be entirely above the top of the net.",
           "NO PLAYER may attack the OPPONENT'S SERVICE when the ball is in the front zone and entirely higher than the top of the net. Attacking a serve this way is a fault. During tipping, the ball must be cleanly hit, not caught or thrown."
         ],
         keyPoints: [
           "Front row: can attack from anywhere at any height",
           "Back row: take-off must be behind attack line",
-          "Back row in front zone: only if ball below net height",
+          "Front-zone back-row attack: ball not entirely above net",
           "Cannot attack a serve above net height",
           "Tip must be clean hit, not caught"
         ],
@@ -430,14 +430,14 @@ export const moduleContent: Record<string, Module> = {
           "A BLOCK ATTEMPT is blocking without touching the ball. A COMPLETED BLOCK is when the ball is touched by a blocker. A collective block involves 2-3 players close together.",
           "BLOCK CONTACT is NOT counted as a team hit. After a block contact, the team gets THREE MORE HITS. The first hit after the block may be by any player, including the blocker.",
           "Consecutive contacts with the ball may occur by one or more blockers during one action. The blocker may place hands beyond the net if it doesn't interfere with the opponent BEFORE their attack hit.",
-          "BLOCKING THE SERVICE IS FORBIDDEN. This is always a fault. A back-row player or Libero completing a block or participating in a completed block is a fault."
+          "BLOCKING THE SERVICE IS FORBIDDEN. This is always a fault. A back-row player completing a block or participating in a completed block commits a fault. A Libero also commits a fault by attempting to block, even without touching the ball."
         ],
         keyPoints: [
-          "Only front-row players can block",
+          "Only front-row players can complete a block",
           "Block contact ≠ team hit (3 more allowed)",
           "Can reach over after opponent's attack",
           "NEVER block a serve",
-          "Back-row/Libero blocking = fault"
+          "Back-row completed block or Libero block attempt = fault"
         ],
         ruleRef: "Rules 14.1-14.6",
         diagram: "completed-block"
@@ -467,7 +467,7 @@ export const moduleContent: Record<string, Module> = {
           "Each team may request a maximum of TWO TIMEOUTS and SIX SUBSTITUTIONS per set. Timeouts last 30 seconds (60 seconds for Volleyball Canada competitions).",
           "Requests for one or two timeouts and one substitution request may follow one another in the same interruption. However, a team cannot make consecutive substitution requests - there must be a completed rally between them.",
           "Two or more players may be substituted at the same time within the SAME REQUEST. If multiple subs, all substitute players must enter the substitution zone together.",
-          "Regular interruptions may only be requested by the coach (or game captain if coach absent) when the ball is out of play and before the whistle for service."
+          "Regular interruptions may only be requested by the coach or, in the coach's absence, the assistant coach or game captain, when the ball is out of play and before the whistle for service."
         ],
         keyPoints: [
           "Maximum 2 timeouts per set",
@@ -477,7 +477,7 @@ export const moduleContent: Record<string, Module> = {
           "Request when ball is out of play"
         ],
         ruleRef: "Rules 15.1-15.4",
-        vcNote: "All VC timeouts last 60 seconds. 14U-15U allows 12 substitutions per set.",
+        vcNote: "VC timeouts last 60 seconds. 15U permits 12 limited substitutions per set. For 14U and younger, Fair Play rules prohibit regular substitutions in sets 1 and 2; 12 limited substitutions are permitted in set 3. Injury and expulsion/disqualification exceptions apply (Rule 15.1).",
         diagram: "interruptions"
       },
       {
@@ -487,7 +487,7 @@ export const moduleContent: Record<string, Module> = {
         content: [
           "LIMITED SUBSTITUTION: A starter may leave once and re-enter once per set, only to their previous position. A substitute may enter once per set and can only be replaced by the same starter.",
           "UNLIMITED SUBSTITUTION: A starter may leave and re-enter multiple times per set, only to their previous position. A substitute may enter multiple times but only for the same starter.",
-          "EXCEPTIONAL SUBSTITUTION: If a player cannot continue due to injury/illness/expulsion and no legal sub is possible, any player not on court (except Libero or their replacement player) may substitute in. The injured player cannot re-enter the match.",
+          "EXCEPTIONAL SUBSTITUTION: If a player cannot continue due to injury or illness and a legal substitution is not possible, any player not on court (except the Libero, second Libero, or their regular replacement player) may substitute in. The injured player cannot re-enter the match. An expelled or disqualified player must be replaced by a legal substitution; otherwise the team is incomplete.",
           "ILLEGAL SUBSTITUTION: Exceeds limits or involves unregistered player. Penalty: point and service to opponent, substitution rectified, team's points since the fault are cancelled.",
           "Substitutions must occur in the SUBSTITUTION ZONE. The request starts when substitute players enter the zone ready to play. The coach doesn't need a hand signal unless it's for injury or before the start of a set."
         ],
@@ -580,7 +580,7 @@ export const moduleContent: Record<string, Module> = {
           "Replacements unlimited, not counted as subs"
         ],
         ruleRef: "Rules 19.1-19.3",
-        vcNote: "14U-15U: No Libero allowed. 16U-18U: Only one Libero per set, may be re-designated between sets.",
+        vcNote: "14U-15U: No Libero under the baseline rule. 16U-17U: One Libero per set. 18U: Up to two Liberos per set, with only one on court at a time. Liberos may be re-designated between sets and must be identified on the line-up sheet. The 2027 VC Championships are testing a 15U Libero; check the applicable PTA/event regulations before applying that pilot elsewhere.",
         diagram: "libero-complete",
         image: "/images/editorial/referee-match.jpg"
       },
@@ -591,7 +591,7 @@ export const moduleContent: Record<string, Module> = {
         content: [
           "The Libero becomes UNABLE TO PLAY if injured, ill, expelled, or disqualified. The coach or game captain can also declare the Libero unable to play for any reason.",
           "TEAM WITH ONE LIBERO: If the only Libero becomes unable to play, any player NOT on the court (except the regular replacement player) may be re-designated as Libero for the rest of the match.",
-          "If the Acting Libero becomes unable to play, they may be replaced by: (1) The regular replacement player, OR (2) A re-designated Libero directly. A re-designated Libero cannot play for the rest of the match.",
+          "If the Acting Libero becomes unable to play, they may be replaced by the regular replacement player or directly by a newly re-designated Libero. The original Libero who was declared unable to play cannot return for the rest of the match; the newly re-designated Libero continues playing in that role.",
           "TEAM WITH TWO LIBEROS: If one becomes unable to play, the team continues with one. No re-designation is allowed unless the remaining Libero also becomes unable to continue.",
           "If the Libero is expelled or disqualified, they may be replaced immediately by the second Libero, or by a re-designated player if only one Libero was registered."
         ],
@@ -789,18 +789,18 @@ export const moduleContent: Record<string, Module> = {
         content: [
           "The scorer must check that all identifying information for the match has been properly filled in. This includes the name of the competition, city, country code, date, time, gymnasium name, and division.",
           "Record the round to be played (Elimination, Play-Off, or Final), match number, division (Men/Women), and category (Masters, Senior, Junior, or age group). Teams are listed according to the programme order.",
-          "In the lower right-hand part of the form, record team names, player numbers and names (with a circle around the team captain's number), and the Libero player on the special line marked 'L'.",
+          "In the lower right-hand part of the form, record team names, player numbers and names, and circle the team captain's number. For Volleyball Canada, record Liberos with the team roster and identify them on the line-up sheet for each set; do not use the special Libero line.",
           "Record the Head Coach name and registration number, Assistant Coach, Trainer, and Medical Doctor for each team. Obtain signatures from both team captains and coaches after they verify the information.",
           "In the 'APPROVAL' section, print the names and countries of the 1st Referee, 2nd Referee, Scorer, Assistant Scorer, and Line Judges."
         ],
         keyPoints: [
           "Verify all match information is complete",
           "Circle the captain's number on roster",
-          "Libero recorded on special 'L' line",
+          "VC Libero: roster and line-up sheet, not 'L' line",
           "Get captain and coach signatures",
           "Record all officials in APPROVAL section"
         ],
-        ruleRef: "Score Sheet Sections 1.1-1.20",
+        ruleRef: "VC Score Sheet Training: Before the match",
         diagram: "scoresheet-before"
       },
       {
@@ -812,7 +812,7 @@ export const moduleContent: Record<string, Module> = {
           "In the 'Set 1' square, record the team codes 'A' and 'B' in boxes corresponding to their sides (team 'A' on scorer's left, 'B' on right). Mark 'S' for the serving team and 'R' for the receiving team.",
           "For Set 2, the teams switch sides, so record team 'A' on the right and team 'B' on the left. The team that received first in Set 1 now serves first in Set 2.",
           "Record starting player numbers under Roman numerals I to VI on the 'STARTING PLAYERS' line, following the order from the line-up sheet obtained from the 2nd referee.",
-          "The same pattern alternates for subsequent sets: Set 3 follows Set 1's arrangement, Set 4 follows Set 2's arrangement."
+          "The same pattern alternates for non-deciding sets. For the deciding set, a new toss determines the first service and court choice; follow the deciding-set procedure instead of assuming the earlier pattern."
         ],
         keyPoints: [
           "Team 'A' = scorer's left, 'B' = scorer's right",
@@ -821,7 +821,7 @@ export const moduleContent: Record<string, Module> = {
           "Service alternates each set",
           "Record positions I-VI from line-up sheet"
         ],
-        ruleRef: "Score Sheet Sections 2.1-2.4",
+        ruleRef: "VC Score Sheet Training: Toss and line-ups",
         diagram: "scoresheet-toss"
       },
       {
@@ -832,17 +832,17 @@ export const moduleContent: Record<string, Module> = {
           "At match start, record the time in the 'START time' box. The 'POINTS' column (numbered 1-48) is used to record points by slashing (/) each number as points are scored.",
           "When a team serves, tick (✓) the service box number in that player's column. When they lose service, record the total points scored during that service in the same box.",
           "Example: If Team A's player #8 serves first and wins 4 points before losing service, slash numbers 1-4 in the POINTS column, then write '4' in box 1 of player #8's column.",
-          "When service changes to the other team, mark an X in their column I (they must rotate), then tick the box in column II for the new server. Continue this pattern throughout the set.",
+          "Before the set begins, cancel the first service-round box in column I for the team receiving first. When that team first gains service, it rotates and its player in column II serves. Thereafter tick each new server's service-round box and record the team's total points when that service ends; do not cancel column I at every service change.",
           "At set end, record the time in 'END time', circle the final point in the last server's box, and cancel any unused numbers in the POINTS column."
         ],
         keyPoints: [
           "Slash (/) points as they're scored",
           "Tick (✓) service box when player serves",
           "Write total points when service lost",
-          "X marks rotation before new server",
+          "Cancel receiving team's first service box once per set",
           "Circle (O) final point at set end"
         ],
-        ruleRef: "Score Sheet Sections 3.1-3.4",
+        ruleRef: "VC Score Sheet Training: Points and service",
         diagram: "scoresheet-points"
       },
       {
@@ -863,7 +863,7 @@ export const moduleContent: Record<string, Module> = {
           "Played to 15 points (not 25)",
           "Still requires 2-point lead"
         ],
-        ruleRef: "Score Sheet Section 3.5",
+        ruleRef: "VC Score Sheet Training: Deciding set",
         diagram: "deciding-set"
       },
       {
@@ -884,7 +884,7 @@ export const moduleContent: Record<string, Module> = {
           "Two timeout boxes per team per set",
           "Note exceptional subs in REMARKS"
         ],
-        ruleRef: "Score Sheet Sections 3.6-3.7",
+        ruleRef: "VC Score Sheet Training: Substitutions and timeouts",
         diagram: "scoresheet-timeouts"
       },
       {
@@ -905,7 +905,7 @@ export const moduleContent: Record<string, Module> = {
           "Include set number and score",
           "Sanctions carry forward through match"
         ],
-        ruleRef: "Score Sheet Section 3.8",
+        ruleRef: "VC Score Sheet Training: Sanctions",
         diagram: "sanction-cards",
         image: "/images/editorial/referee-signal.jpg"
       },
@@ -914,7 +914,7 @@ export const moduleContent: Record<string, Module> = {
         title: "After the Match",
         subtitle: "Completing the RESULTS section",
         content: [
-          "In the RESULTS square, record team 'A' on the left and team 'B' on the right. For each set, record the duration in brackets and mark 'W' for the winning team.",
+          "In the RESULTS square, record team 'A' on the left and team 'B' on the right. Record each set's duration and enter 1 for a set won or 0 for a set lost in the W column; do not leave the losing team's box blank.",
           "Record the points scored by each team in each set, and calculate totals. Also total the substitutions (S) and timeouts (T) used by each team across all sets.",
           "Calculate and record: Total Set Duration (sum of all set times), Match Starting Time, Match Ending Time, and Total Match Duration.",
           "Record the winning team's name and the final set score (e.g., '3:1'). Any protests must be recorded in the REMARKS section, dictated or written by the team captain.",
@@ -922,12 +922,12 @@ export const moduleContent: Record<string, Module> = {
         ],
         keyPoints: [
           "Record set duration in brackets",
-          "Mark 'W' for set winner",
+          "W column: 1 for winner, 0 for loser",
           "Total all points, subs, and timeouts",
           "Calculate total match duration",
           "Get all signatures in correct order"
         ],
-        ruleRef: "Score Sheet Section 4.1-4.10",
+        ruleRef: "VC Score Sheet Training: Results and approval",
         vcNote: "For a video tutorial on scorekeeping, watch the Saskatchewan Volleyball scoresheet tutorial: https://www.youtube.com/watch?v=EyB7ji_LwT0 — Note: The Ontario Volleyball Association uses the same score sheet format as Saskatchewan Volleyball.",
         diagram: "scoresheet-close"
       }
@@ -1231,15 +1231,15 @@ export const moduleContent: Record<string, Module> = {
         content: [
           "The BIGGEST difference from indoor: In beach volleyball, the BLOCK COUNTS as a team hit. Teams get a maximum of THREE HITS to return the ball — and the block contact IS one of those three. After a block, the team only has TWO remaining hits.",
           "SETTING OVER THE NET: When using an overhand finger pass to direct the ball toward the opponent, the player's shoulders must be SQUARE (perpendicular) to the direction of the set. This is a unique beach rule that prevents deceptive sets across the net.",
-          "The ball must be hit, not caught or thrown. However, beach volleyball is more lenient on contact — at the FIRST HIT (any hit not involving an overhand finger action), even if the ball is momentarily held, it is legal as long as it is not caught or thrown in a clear manner.",
+          "The ball must rebound and must not be caught or thrown. During defense of a HARD-DRIVEN BALL, contact may be extended momentarily, including an overhand finger action. This exception does not apply to every first team hit.",
           "OPEN-HAND TIPS AND DINKS ARE NOT ALLOWED. When directing the ball toward the opponent with a finger action, the ball must be contacted with the heel or closed hand (knuckles). Tips must use a 'poke' or 'cobra' technique — never open fingertips.",
-          "The ball may touch any part of the body. Consecutive contacts are allowed during one action for the first team hit, similar to indoor. The ball is IN if any part touches the court boundary lines."
+          "The ball may touch any part of the body. On the first team hit, consecutive contacts during one action are permitted when the action is not an overhand finger pass. An overhand finger first contact may not contact the fingers/hands consecutively. The ball is IN if any part touches the court boundary lines."
         ],
         keyPoints: [
           "Block COUNTS as a team hit (3 total including block)",
           "Overhand set over net: shoulders must be perpendicular",
           "No open-hand tips — use knuckles/cobra only",
-          "First hit allows momentary hold",
+          "Hard-driven-ball defense permits extended contact",
           "Court lines are IN (same as indoor)"
         ],
         ruleRef: "FIVB Beach Rules 9-11, 13-14",
@@ -1273,14 +1273,14 @@ export const moduleContent: Record<string, Module> = {
         content: [
           "Each team is allowed ONE timeout per set, lasting 30 SECONDS. This is fewer than indoor's 2 timeouts. Technical timeouts may apply in FIVB competitions at specific point totals.",
           "Since there are NO SUBSTITUTIONS in beach volleyball, there are no substitution-related interruptions. This makes the game flow much faster than indoor volleyball.",
-          "If a player is injured and cannot continue, the team is declared INCOMPLETE and loses the set or match. The opponent is given the points/sets needed to win. There is no recovery time or exceptional substitution like in indoor.",
+          "An injured or ill player may receive up to five minutes of recovery time under Rule 17.1.2. If the player cannot recover or return by the end of that time, the team is declared INCOMPLETE and loses the set or match. There is no exceptional substitution.",
           "The MISCONDUCT and SANCTIONS scale is similar to indoor: (1) Minor misconduct → verbal warning → Yellow Card (warning). (2) Rude conduct → Red Card (penalty: point to opponent). (3) Offensive conduct → Expulsion (red + yellow jointly). (4) Aggression → Disqualification (red + yellow separately).",
           "DELAY SANCTIONS work the same as indoor: first delay = warning (whole match), subsequent delays = penalty (point to opponent). All sanctions carry forward through the entire match."
         ],
         keyPoints: [
           "1 timeout per set (30 seconds)",
           "No substitutions at all",
-          "Injured player = team is incomplete, loses",
+          "Injury: up to 5 minutes recovery before incomplete team",
           "Sanction scale same as indoor (Yellow → Red → cards)",
           "Court switch every 7 points (5 in deciding set)"
         ],

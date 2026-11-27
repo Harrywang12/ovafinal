@@ -1,4 +1,4 @@
-/** Teaching visuals follow the course's VC 2025–2026 / OVA source baseline. */
+/** Indoor visuals follow VC 2026–2027; Rallyball retains its identified OVA source. */
 export type InfographicKind =
   | "court"
   | "zones"
@@ -205,7 +205,7 @@ export const learnInfographics: Record<string, LearnInfographic> = {
       "A regular interruption is requested after the rally ends and before the next service whistle, following the applicable request procedure.",
     notes: [
       "Rally ends → authorized request → referee approval",
-      "Per set: 2 timeouts and 6 substitutions. Timeout: 60 seconds under this VC course.",
+      "Per set: 2 timeouts (60 seconds). Substitution limits depend on age group and Fair Play rules.",
     ],
   },
   "substitution-rules": {
@@ -246,6 +246,7 @@ export const learnInfographics: Record<string, LearnInfographic> = {
     notes: [
       "Unlimited replacements, separate from substitutions; normally a completed rally between replacements.",
       "An overhand finger set by the libero in the front zone restricts a teammate’s above-net attack.",
+      "VC: 16U–17U allow one libero per set; 18U allows two, with one on court at a time.",
     ],
   },
   "libero-redesignation": {

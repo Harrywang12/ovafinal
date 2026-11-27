@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminFromRequest } from "../../../lib/admin";
 import { quizDisciplineSchema, refereeLevelSchema } from "../../../lib/quiz-programs";
-import { buildRuleIndexChunks, extractPdfPages } from "../../../lib/rule-indexing";
+import { indexRuleDocument, extractPdfPages } from "../../../lib/rule-indexing";
 import { getServerSupabase } from "../../../lib/supabase";
 import { assertEnv } from "../../../lib/utils";
 
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(await data.arrayBuffer());
     if (buffer.subarray(0, 5).toString("ascii") !== "%PDF-") return NextResponse.json({ error: "Stored file is not a PDF" }, { status: 415 });
     const pages = await extractPdfPages(buffer);
-    const chunks = buildRuleIndexChunks(pages, input.discipline);
+    const chunks = indexRuleDocument(pages, input.discipline, input.documentType, input.sourceUrl);
     if (!chunks.length) return NextResponse.json({ error: "No usable text was extracted from the PDF" }, { status: 422 });
     const { data: document, error: documentError } = await supabase.from("rule_documents").insert({
       title: input.title, discipline: input.discipline, document_type: input.documentType,

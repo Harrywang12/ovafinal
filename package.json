@@ -10,6 +10,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "rules:reindex": "tsx --env-file=.env.local scripts/reindex-rule-documents.ts",
+    "rules:sync": "tsx --env-file=.env.local scripts/sync-rule-sources.ts",
+    "rules:verify": "tsx --env-file=.env.local scripts/verify-rule-sources.ts",
     "rules:audit": "tsx --env-file=.env.local scripts/audit-rule-index.ts",
     "quiz:smoke": "tsx --env-file=.env.local scripts/smoke-quiz-generation.ts",
     "learn:infographics": "tsx scripts/generate-learn-infographics.ts"
@@ -20,6 +22,7 @@
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.110.5",
     "@tanstack/react-query": "^5.35.5",
+    "@vercel/functions": "^3.11.4",
     "framer-motion": "^11.0.6",
     "lucide-react": "^0.306.0",
     "next": "16.3.8",

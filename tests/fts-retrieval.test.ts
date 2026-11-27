@@ -25,6 +25,7 @@ describe("PostgreSQL rule retrieval", () => {
       filter_topic: "service_and_service_order",
       filter_rulesets: ["beach"],
       exclude_chunk_ids: ["11111111-1111-4111-8111-111111111111"],
+      filter_document_ids: null,
     });
     expect(rpc.mock.calls[0][1]).not.toHaveProperty("query_embedding");
   });

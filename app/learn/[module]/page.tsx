@@ -11,29 +11,22 @@ import {
   LessonContent, 
   ModuleQuiz 
 } from "../../../components/learn";
-import { getModuleBySlug, getNextModule } from "../../../lib/module-content";
+import { getModuleBySlug, getNextModule, type Module } from "../../../lib/module-content";
 import { fadeInUp } from "../../../lib/animations";
 import { useSupabaseAuth } from "../../../lib/useSupabaseAuth";
 import type { LearningProgressResponse } from "../../../lib/learning";
 
 export default function ModulePage() {
-  const { session } = useSupabaseAuth();
   const params = useParams();
-  const moduleSlug = params.module as string;
-  const [activeLesson, setActiveLesson] = useState(0);
-  
-  const currentModule = getModuleBySlug(moduleSlug);
-  const nextModule = currentModule ? getNextModule(currentModule.id) : undefined;
-  
-  // Reset to first lesson when module changes
-  useEffect(() => {
-    setActiveLesson(0);
-  }, [moduleSlug]);
-  
-  if (!currentModule) {
-    notFound();
-  }
+  const currentModule = getModuleBySlug(params.module as string);
+  if (!currentModule) notFound();
+  return <ModuleLessons key={currentModule.id} currentModule={currentModule} />;
+}
 
+function ModuleLessons({ currentModule }: { currentModule: Module }) {
+  const { session } = useSupabaseAuth();
+  const [activeLesson, setActiveLesson] = useState(0);
+  const nextModule = getNextModule(currentModule.id);
   const currentLesson = currentModule.lessons[activeLesson];
   const hasNextLesson = activeLesson < currentModule.lessons.length - 1;
 
@@ -92,6 +85,7 @@ export default function ModulePage() {
         {/* Main Content */}
         <div className="max-w-6xl mx-auto px-6 py-12">
           {/* Lesson Tabs */}
+          {(progressQuery.isError || markLessonViewed.isError) && <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm"><p>Your lesson is available, but your progress could not be saved or loaded.</p><button type="button" className="btn-secondary inline-flex items-center gap-2 px-4 py-3 text-sm font-bold text-primary mt-3" onClick={() => { progressQuery.refetch(); markLessonViewed.mutate(currentLesson.id); }}>Retry progress</button></div>}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
@@ -141,7 +135,7 @@ export default function ModulePage() {
                   Ready to Test Your Knowledge?
                 </h2>
                 <p className="text-muted">
-                  You&apos;ve completed all lessons in this module. Take a quiz to reinforce what you&apos;ve learned.
+                  Take a 10-question quiz covering the lessons in this module.
                 </p>
               </motion.div>
               

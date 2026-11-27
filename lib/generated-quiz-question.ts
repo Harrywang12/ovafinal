@@ -76,10 +76,11 @@ function sourceRuleNumbers(chunk: { rule_number?: string | null; chunk_text: str
 
 export function validateGeneratedQuestion(
   input: unknown,
-  expected: { discipline: "indoor" | "beach"; refereeLevel: "level_1" | "level_2" | "level_3" | "level_4"; difficulty: "basic" | "applied" | "advanced"; topic?: string; questionStyle?: QuestionStyle; requireSourceTopic?: boolean; rulesets?: RuleSet[] },
+  expected: { discipline: "indoor" | "beach"; refereeLevel: "level_1" | "level_2" | "level_3" | "level_4"; difficulty: "basic" | "applied" | "advanced"; topic?: string; questionStyle?: QuestionStyle; requireSourceTopic?: boolean; rulesets?: RuleSet[]; sourceDocumentIds?: string[] },
   validChunks: Array<{ id: string; document_id: string; chunk_text: string; ruleset: RuleSet; rule_number?: string | null; topic?: string | null; topic_tags?: string[] }>
 ): GeneratedQuizQuestion {
   const question = generatedQuizQuestionSchema.parse(input);
+  if (expected.sourceDocumentIds && !expected.sourceDocumentIds.includes(question.sourceDocumentId)) throw new Error("Question does not cite an approved current rule source");
   if (question.discipline !== expected.discipline) throw new Error("Generated discipline does not match the request");
   if (question.refereeLevel !== expected.refereeLevel) throw new Error("Generated referee level does not match the request");
   if (question.difficulty !== expected.difficulty) throw new Error("Generated difficulty does not match the request");

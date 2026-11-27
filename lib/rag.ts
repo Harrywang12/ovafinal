@@ -1,5 +1,6 @@
 import { getServerSupabase } from "./supabase";
 import type { RuleSet } from "./rule-source-classification";
+import { metric } from "@vercel/functions";
 
 export interface RetrievedRuleChunk {
   id: string;
@@ -30,6 +31,7 @@ export type RuleSearchFilters = {
   topic?: string;
   rulesets?: RuleSet[];
   excludeChunkIds?: string[];
+  documentIds?: string[];
 };
 
 export async function searchRuleChunks(
@@ -38,6 +40,7 @@ export async function searchRuleChunks(
   limit = 6
 ): Promise<RetrievedRuleChunk[]> {
   const supabase = getServerSupabase();
+  const startedAt = performance.now();
   const { data, error } = await supabase.rpc("search_rule_chunks_fts", {
     search_query: query || null,
     match_count: limit,
@@ -47,7 +50,9 @@ export async function searchRuleChunks(
     filter_topic: filters.topic || null,
     filter_rulesets: filters.rulesets?.length ? filters.rulesets : null,
     exclude_chunk_ids: filters.excludeChunkIds?.length ? filters.excludeChunkIds : null,
+    filter_document_ids: filters.documentIds ?? null,
   });
+  metric("rules.retrieval_duration_ms", performance.now() - startedAt, { outcome: error ? "error" : "success" });
   if (error) throw error;
   return (data as RetrievedRuleChunk[]) || [];
 }

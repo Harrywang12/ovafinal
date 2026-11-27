@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../lib/llm", () => ({ llmObject: vi.fn() }));
 vi.mock("../lib/ai-telemetry", () => ({ recordQuizGenerationOutcome: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("../lib/rag", () => ({ searchRuleChunks: vi.fn() }));
+vi.mock("../lib/rule-sources", () => ({ approvedRuleDocumentIds: vi.fn().mockResolvedValue(["22222222-2222-4222-8222-222222222222"]) }));
 vi.mock("../lib/quiz-blueprint-planner", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/quiz-blueprint-planner")>();
   return {
@@ -146,6 +147,46 @@ describe("single-candidate grounded generation", () => {
     await expect(generateGroundedQuizQuestion(input)).rejects.toMatchObject({ code: "INSUFFICIENT_SOURCE_CONTEXT" });
   });
 
+  it("rejects chapter 2 material for chapter 1 without widening the module scope", async () => {
+    vi.mocked(searchRuleChunks).mockResolvedValue([{ ...indoorChunk, rule_number: "4.3", topic: "team_composition", topic_tags: ["participants"] }]);
+    await expect(generateGroundedQuizQuestion({ ...indoorInput, topic: "facilities", moduleId: "facilities", flow: "module", sourceQuery: "court", moduleScope: { moduleId: "facilities", title: "Facilities", objectives: ["Court dimensions"] } }))
+      .rejects.toMatchObject({ code: "INSUFFICIENT_SOURCE_CONTEXT" });
+    expect(searchRuleChunks).toHaveBeenCalledTimes(1);
+    expect(llmObject).not.toHaveBeenCalled();
+  });
+
+  it("rejects general blocking material for the Libero module before calling the model", async () => {
+    vi.mocked(searchRuleChunks).mockResolvedValue([{ ...indoorChunk, rule_number: "14.1", topic: "playing_actions", topic_tags: ["actions"] }]);
+    await expect(generateGroundedQuizQuestion({ ...indoorInput, topic: "libero", moduleId: "libero", flow: "module", moduleScope: { moduleId: "libero", title: "The Libero", objectives: ["Libero replacements and restrictions"] } }))
+      .rejects.toMatchObject({ code: "INSUFFICIENT_SOURCE_CONTEXT" });
+    expect(llmObject).not.toHaveBeenCalled();
+  });
+
+  it("rejects retired source documents even if retrieval returns one", async () => {
+    vi.mocked(searchRuleChunks).mockResolvedValue([{ ...chunk, document_id: "33333333-3333-4333-8333-333333333333" }]);
+    await expect(generateGroundedQuizQuestion(input)).rejects.toMatchObject({ code: "INSUFFICIENT_SOURCE_CONTEXT" });
+    expect(llmObject).not.toHaveBeenCalled();
+  });
+
+  it("requires a positive lesson-alignment verdict for a module question", async () => {
+    const scopedChunk = { ...chunk, topic_tags: ["beach"] };
+    vi.mocked(searchRuleChunks).mockResolvedValue([scopedChunk]);
+    vi.mocked(reserveBlueprint).mockResolvedValue({ ...blueprint(), chunk: scopedChunk });
+    vi.mocked(llmObject).mockReset().mockResolvedValueOnce(language).mockResolvedValueOnce({ ...verified, lessonAligned: false });
+    await expect(generateGroundedQuizQuestion({ ...input, topic: "beach", maxAttempts: 1, moduleScope: { moduleId: "beach", title: "Beach", objectives: ["Court dimensions"] } }))
+      .rejects.toMatchObject({ code: "UNIQUE_QUESTION_GENERATION_FAILED" });
+    expect(acceptBlueprint).not.toHaveBeenCalled();
+  });
+
+  it("rejects a supported-looking answer when the Canadian-rule verifier finds a contradiction", async () => {
+    vi.mocked(searchRuleChunks).mockResolvedValue([indoorChunk]);
+    vi.mocked(reserveBlueprint).mockResolvedValue(indoorBlueprint());
+    vi.mocked(llmObject).mockReset().mockResolvedValueOnce(reportedPositionQuestion)
+      .mockResolvedValueOnce({ ...verified, positionRulesSupported: true, domesticRulesSupported: false });
+    await expect(generateGroundedQuizQuestion({ ...indoorInput, maxAttempts: 1 })).rejects.toMatchObject({ code: "UNIQUE_QUESTION_GENERATION_FAILED" });
+    expect(acceptBlueprint).not.toHaveBeenCalled();
+  });
+
   it("never returns a deterministic duplicate fallback", async () => {
     vi.mocked(reserveBlueprint).mockResolvedValueOnce(blueprint(1)).mockResolvedValueOnce(blueprint(2));
     vi.mocked(llmObject).mockReset().mockResolvedValue(language);
@@ -222,7 +263,7 @@ describe("single-candidate grounded generation", () => {
         correctOptionIndex: 1,
         explanation: "After service contact, changing places alone is legal; allow play to continue. The players retain their front-row or back-row status.",
       })
-      .mockResolvedValueOnce({ ...verified, positionRulesSupported: true });
+      .mockResolvedValueOnce({ ...verified, positionRulesSupported: true, domesticRulesSupported: true });
     await expect(generateGroundedQuizQuestion(indoorInput)).resolves.toMatchObject({
       answer: "Allow play to continue",
       scenarioType: "indoor_position_ruling_2",
@@ -241,7 +282,7 @@ describe("single-candidate grounded generation", () => {
         explanation: positionRulesSupported ? "Level foot positioning is legal." : "Player 6 must be strictly behind player 3.",
         supportingQuote: "A back-row player may be level with the corresponding front-row player or have part of one foot further from the centre line.",
       })
-      .mockResolvedValueOnce({ ...verified, positionRulesSupported });
+      .mockResolvedValueOnce({ ...verified, positionRulesSupported, domesticRulesSupported: true });
     const result = generateGroundedQuizQuestion({ ...indoorInput, maxAttempts: 1 });
     if (positionRulesSupported) {
       await expect(result).resolves.toMatchObject({ answer: "Allow play: level feet are legal" });
@@ -265,7 +306,7 @@ describe("single-candidate grounded generation", () => {
         explanation: "Moving to the net is legal, but the player retains back-row status and cannot complete a block.",
         supportingQuote: "A back-row player or a Libero completes a block or participates in a completed block.",
       })
-      .mockResolvedValueOnce({ ...verified, positionRulesSupported: true });
+      .mockResolvedValueOnce({ ...verified, positionRulesSupported: true, domesticRulesSupported: true });
     await expect(generateGroundedQuizQuestion(indoorInput)).resolves.toMatchObject({ answer: "Call a blocking fault" });
   });
 

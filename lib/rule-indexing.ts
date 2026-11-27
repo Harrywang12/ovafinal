@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import pdf from "pdf-parse";
 import { classifyRuleChunk, type RuleSet } from "./rule-source-classification";
+import { moduleTagsForRule } from "./module-quiz-scope";
 
 export type PdfRulePage = { pageNumber: number; text: string };
 
@@ -17,7 +18,7 @@ export type IndexedRuleChunk = {
 };
 
 const RULE_LINE = /^(\d{1,2}(?:\.\d+){0,4})\.?\s+(.{3,})$/;
-const PAGE_NOISE = /^(?:-?\s*\d+\s*-?|official (?:beach )?volleyball rules.*|volleyball canada.*)$/i;
+const PAGE_NOISE = /^(?:-?\s*\d+\s*-?|official (?:beach )?volleyball rules.*)$/i;
 
 function cleanLine(value: string) {
   return value.replace(/\s+/g, " ").trim();
@@ -32,7 +33,9 @@ function looksLikeTopLevelRule(number: string, title: string) {
 }
 
 function ruleHeading(line: string) {
-  const match = cleanLine(line).match(RULE_LINE);
+  // PDF text runs in the Beach book join rule numbers directly to headings.
+  const normalized = cleanLine(line).replace(/^(\d{1,2}(?:\.\d+){1,4})(?=[A-Za-z])/, "$1 ").replace(/^(\d{1,2})(?=[A-Z]{2})/, "$1 ");
+  const match = normalized.match(RULE_LINE);
   if (!match || !looksLikeTopLevelRule(match[1], match[2])) return null;
   return { ruleNumber: match[1], title: match[2].trim() };
 }
@@ -43,7 +46,7 @@ function primaryTopicForRule(ruleNumber: string, discipline: "indoor" | "beach")
   if (top >= 4 && top <= 5) return "team_composition";
   if (top === 7) return "rotations_and_positioning";
   if (top === 12) return "service_and_service_order";
-  if ((top >= 6 && top <= 14) || top === 19) return "playing_actions";
+  if ((top >= 6 && top <= 14) || (discipline === "indoor" && top === 19)) return "playing_actions";
   if (top >= 15 && top <= 18) return "interruptions";
   if (discipline === "indoor" ? top >= 20 && top <= 21 : top >= 19 && top <= 20) return "misconduct";
   if (discipline === "indoor" ? top >= 22 && top <= 30 : top >= 21 && top <= 29) return "signals_and_procedures";
@@ -91,7 +94,7 @@ function chunkWords(text: string, minWords = 90, maxWords = 330) {
 }
 
 function makeChunk(input: Omit<IndexedRuleChunk, "contentHash" | "topicTags">): IndexedRuleChunk {
-  const topicTags = topicTagsForRule(input.ruleNumber, input.ruleset === "beach" ? "beach" : "indoor", input.ruleset, input.chunkText);
+  const topicTags = [...topicTagsForRule(input.ruleNumber, input.ruleset === "beach" ? "beach" : "indoor", input.ruleset, input.chunkText), ...moduleTagsForRule(input.ruleNumber, input.ruleset)];
   return {
     ...input,
     topicTags,
@@ -145,25 +148,32 @@ export async function extractPdfPages(buffer: Buffer): Promise<PdfRulePage[]> {
 
 export function buildRuleIndexChunks(pages: PdfRulePage[], discipline: "indoor" | "beach") {
   const output: IndexedRuleChunk[] = [];
+  let excludedSection = false;
+  let youthSection = false;
+  const sections: Array<{ ruleNumber: string; title: string; text: string; pageNumber: number }> = [];
 
   for (const page of pages) {
-    output.push(...appendixChunks(page, discipline));
     if ((page.text.match(/\.{5,}/g) || []).length >= 4) continue;
-    if (/SECTION III\s+DIAGRAMS/i.test(page.text)) continue;
-
+    // Section boundaries persist across pages. Repeated rule numbers in the
+    // international appendix must never masquerade as Canadian domestic rules.
+    if (discipline === "indoor" && /(?:SECTION\s+(?:III|IV|V)\b|FIVB\s+SPECIFIC\s+RULES)/i.test(page.text)) excludedSection = true;
+    if (discipline === "beach" && sections.length > 0 && /SECTION\s*3:\s*DIAGRAMS/i.test(page.text)) excludedSection = true;
+    if (excludedSection) continue;
+    if (discipline === "indoor" && /YOUTH RECREATIONAL RULES OF THE GAME/i.test(page.text)) youthSection = true;
+    if (discipline === "indoor" && /SECTION\s+II\b/i.test(page.text)) youthSection = false;
+    const rallyball = appendixChunks(page, discipline);
+    if (rallyball.length) { output.push(...rallyball); continue; }
+    if (youthSection) continue;
     const lines = page.text.split(/\n+/).map(cleanLine).filter((line) => line && !PAGE_NOISE.test(line));
-    const starts = lines.map((line, index) => ({ index, heading: ruleHeading(line) })).filter((item) => item.heading);
-    if (!starts.length) continue;
-
-    const sections = starts.map((start, index) => {
-      const end = starts[index + 1]?.index ?? lines.length;
-      return {
-        ruleNumber: start.heading!.ruleNumber,
-        title: start.heading!.title,
-        text: lines.slice(start.index, end).join(" "),
-      };
-    });
-
+    for (const line of lines) {
+      const heading = ruleHeading(line);
+      if (heading && Number(heading.ruleNumber.split(".")[0]) <= 32) {
+        sections.push({ ...heading, text: line, pageNumber: page.pageNumber });
+      } else if (sections.length) {
+        sections[sections.length - 1].text += ` ${line}`;
+      }
+    }
+  }
     for (let index = 0; index < sections.length; index += 1) {
       const group = [sections[index]];
       let wordCount = sections[index].text.split(/\s+/).length;
@@ -181,7 +191,7 @@ export function buildRuleIndexChunks(pages: PdfRulePage[], discipline: "indoor" 
         const topic = primaryTopicForRule(ruleNumber, discipline);
         output.push(makeChunk({
           chunkText,
-          pageNumber: page.pageNumber,
+          pageNumber: group[0].pageNumber,
           ruleNumber,
           sectionTitle: group[0].title,
           caseNumber: chunkText.match(/\bCase\s+(\d+(?:\.\d+)*)\b/i)?.[1] || null,
@@ -190,7 +200,48 @@ export function buildRuleIndexChunks(pages: PdfRulePage[], discipline: "indoor" 
         }));
       }
     }
-  }
-
   return output.filter((chunk, index, all) => all.findIndex((candidate) => candidate.contentHash === chunk.contentHash) === index);
+}
+
+export function indexRuleDocument(pages: PdfRulePage[], discipline: "indoor" | "beach", documentType: string, sourceUrl?: string | null) {
+  if (documentType === "scorekeeping_guide") return buildSupplementChunks(pages, "scorekeeping");
+  if (documentType === "competition_regulations") return buildSupplementChunks(pages, "ova");
+  if (sourceUrl?.endsWith("2026-27_Rule_Change_Summary_-_EN.pdf")) return buildInterpretationChunks(pages);
+  return buildRuleIndexChunks(pages, discipline);
+}
+
+// These sources are instructional slides / OVA tables, rather than numbered
+// domestic rules. Preserve page citations without treating slide numbers as rules.
+export function buildSupplementChunks(pages: PdfRulePage[], kind: "scorekeeping" | "ova") {
+  return pages.flatMap((page) => {
+    const text = page.text.split(/\n+/).map(cleanLine).filter((line) => /[a-z]{3}/i.test(line)).join(" ");
+    if (text.length < 100) return [];
+    const rulesets: RuleSet[] = kind === "scorekeeping" ? ["standard_indoor"]
+      : /4\s*v\s*4/i.test(text) && /6\s*v\s*6/i.test(text) ? []
+      : /4\s*v\s*4/i.test(text) ? ["rallyball_4v4"] : /6\s*v\s*6|tripleball|tosser/i.test(text) ? ["rallyball_6v6"] : [];
+    return rulesets.flatMap((ruleset) => chunkWords(text).map((chunkText) => {
+      const chunk = makeChunk({ chunkText, pageNumber: page.pageNumber, ruleNumber: null,
+        sectionTitle: kind === "scorekeeping" ? `Score sheet training, page ${page.pageNumber}` : ruleset === "rallyball_4v4" ? "OVA 4v4 Rallyball" : "OVA 6v6 Rallyball",
+        caseNumber: null, topic: kind === "scorekeeping" ? "scorekeeping" : null, ruleset });
+      if (kind === "scorekeeping") chunk.topicTags.push("scorekeeping");
+      return chunk;
+    }));
+  });
+}
+
+export function buildInterpretationChunks(pages: PdfRulePage[]) {
+  return pages.flatMap((page) => {
+    // The first two pages compare old and new rule text. Index only the
+    // current-season pilot note, never the superseded comparison text.
+    const text = page.pageNumber === 2 ? page.text.slice(page.text.indexOf("Note: For"))
+      : page.pageNumber >= 3 ? page.text.replace(/^.*?Application and Interpretation\s*/s, "") : "";
+    if (!text || (page.pageNumber === 2 && !text.startsWith("Note: For"))) return [];
+    const sections = text.split(/(?=Internal Pass \(Double Contact\) Interpretation|[‘']?Push.Car\w*.Catch.Throw[’']? Tip Attack|Two \(2\) Handed Attacks|Ball Contacting the Ceiling)/i);
+    return sections.map(cleanLine).filter((part) => part.length > 100).flatMap((part) => chunkWords(part).map((chunkText) => ({
+      ...makeChunk({ chunkText, pageNumber: page.pageNumber, ruleNumber: /9\.2\.2/.test(part) ? "9.2.2" : null,
+        sectionTitle: page.pageNumber === 2 ? "2027 15U Libero pilot" : part.slice(0, 90),
+        caseNumber: null, topic: "playing_actions", ruleset: "standard_indoor" }),
+      topicTags: [page.pageNumber === 2 ? "libero" : "actions", "playing_actions", "basic_case_scenario", "applied_case_scenario"],
+    })));
+  });
 }

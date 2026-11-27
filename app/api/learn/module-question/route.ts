@@ -9,6 +9,7 @@ import type { RuleSet } from "../../../../lib/rule-source-classification";
 import { enforceGenerationQuota, RateLimitError } from "../../../../lib/rate-limit";
 import { getServerSupabase } from "../../../../lib/supabase";
 import { assertEnv } from "../../../../lib/utils";
+import { moduleQuizScope } from "../../../../lib/module-quiz-scope";
 
 export const runtime = "nodejs";
 export const maxDuration = 90;
@@ -40,7 +41,6 @@ export async function POST(request: Request) {
     await enforceGenerationQuota(supabase, user.userId, 1, { feature: "module_question" });
     const questionLevel = requestUserQuestionLevel(user);
     const source = moduleSource(moduleData.category);
-    const focusLesson = moduleData.lessons[Math.floor(Math.random() * moduleData.lessons.length)];
     const question = await generateGroundedQuizQuestion({
       supabase,
       userId: user.userId,
@@ -51,8 +51,8 @@ export async function POST(request: Request) {
       flow: "module",
       moduleId: moduleData.id,
       rulesets: source.rulesets,
-      sourceQuery: `${moduleData.title} ${moduleData.ruleRange} ${focusLesson.title}`,
-      requireSourceTopic: false,
+      moduleScope: moduleQuizScope(moduleData),
+      requireSourceTopic: true,
     });
 
     const { data: stored, error } = await supabase.from("generated_quiz_questions").insert({

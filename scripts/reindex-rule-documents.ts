@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { buildRuleIndexChunks, extractPdfPages } from "../lib/rule-indexing";
+import { indexRuleDocument, extractPdfPages } from "../lib/rule-indexing";
 
 async function main() {
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -11,7 +11,7 @@ if (!supabaseUrl || !serviceKey) {
 const requestedId = process.argv.find((value) => value.startsWith("--document-id="))?.split("=")[1];
 const supabase = createClient(supabaseUrl, serviceKey);
 let query = supabase.from("rule_documents")
-  .select("id, title, discipline, storage_path, active_index_version")
+  .select("id, title, discipline, document_type, source_url, storage_path, active_index_version")
   .not("storage_path", "is", null)
   .order("created_at");
 if (requestedId) query = query.eq("id", requestedId);
@@ -26,7 +26,7 @@ for (const document of documents || []) {
   if (downloadError || !file) throw downloadError || new Error("Rulebook download failed");
 
   const pages = await extractPdfPages(Buffer.from(await file.arrayBuffer()));
-  const chunks = buildRuleIndexChunks(pages, document.discipline as "indoor" | "beach");
+  const chunks = indexRuleDocument(pages, document.discipline as "indoor" | "beach", document.document_type, document.source_url);
   if (!chunks.length) throw new Error(`No indexable rule sections found in ${document.title}`);
   await supabase.from("rule_chunks").delete().eq("document_id", document.id).eq("index_version", nextVersion);
   try {
@@ -53,7 +53,7 @@ for (const document of documents || []) {
 
     const standardCount = chunks.filter((chunk) => document.discipline === "beach" ? chunk.ruleset === "beach" : chunk.ruleset === "standard_indoor").length;
     const taggedCount = chunks.filter((chunk) => chunk.topicTags.length > 0).length;
-    if (!standardCount || !taggedCount) throw new Error(`Coverage check failed for ${document.title}`);
+    if ((!standardCount && document.document_type !== "competition_regulations") || !taggedCount) throw new Error(`Coverage check failed for ${document.title}`);
     const { error: activateError } = await supabase.from("rule_documents")
       .update({ active_index_version: nextVersion })
       .eq("id", document.id)

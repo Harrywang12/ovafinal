@@ -1,4 +1,5 @@
 import { getServerSupabase } from "./supabase";
+import { metric } from "@vercel/functions";
 
 export type AIRequestTelemetry = {
   userId?: string;
@@ -45,6 +46,7 @@ export async function recordQuizGenerationOutcome(event: {
   rejectionStage?: "generation" | "validation" | "duplicate" | "verification";
   rejectionReason?: string;
 }) {
+  metric("quiz.generation_outcome", 1, { flow: event.flow, outcome: event.outcome });
   try {
     const { error } = await getServerSupabase().from("quiz_generation_telemetry").insert({
       user_id: event.userId,
